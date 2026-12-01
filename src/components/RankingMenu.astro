@@ -1,0 +1,52 @@
+---
+import { rankingLists, rankingLabel, rankingHubPath, rankingsAvailable } from '../lib/rankings';
+const current = Astro.url.pathname.replace(/\/?$/, '/');
+---
+{rankingsAvailable && <details class="ranking-menu">
+  <summary class:list={{active: current.startsWith(rankingHubPath)}}>{rankingLabel} <span aria-hidden="true">▾</span></summary>
+  <ul class="ranking-links">
+    {rankingLists.map(({title, href}) => <li><a href={href} aria-current={current === href ? 'page' : undefined}>{title}</a></li>)}
+    {!rankingLists.length && <li class="ranking-empty">Local guides will appear here when published.</li>}
+  </ul>
+</details>}
+<style>
+.ranking-menu{position:relative;flex-shrink:0}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:.4rem;min-height:44px;white-space:nowrap}
+summary::-webkit-details-marker{display:none}
+summary:hover,.active{color:var(--rust)}
+summary:focus-visible{outline:3px solid var(--rust);outline-offset:3px}
+summary span{transition:transform .15s}
+details[open] summary span{transform:rotate(180deg)}
+.ranking-links{position:absolute;z-index:30;top:100%;right:0;width:24rem;max-width:calc(100vw - 2rem);max-height:65vh;overflow-y:auto;list-style:none;margin:0;padding:.5rem;background:var(--paper);color:var(--green);border:1px solid var(--line);box-shadow:0 12px 24px #0002}
+.ranking-menu .ranking-links a{display:block;padding:.75rem;line-height:1.5;white-space:normal;color:var(--green);text-decoration:none;border:0;font-size:.9rem}
+.ranking-menu .ranking-links a:hover,.ranking-menu .ranking-links a:focus-visible{background:var(--line);color:var(--green)}
+.ranking-empty{padding:.75rem;white-space:normal}
+@media(max-width:950px){.ranking-menu{flex-basis:100%}.ranking-links{position:static;width:100%;max-width:100%;margin-top:.5rem;box-shadow:none}}
+</style>
+<script>
+for (const menu of document.querySelectorAll<HTMLDetailsElement>('.ranking-menu')) {
+  const summary = menu.querySelector('summary')!;
+  let hoverOpened = false;
+  summary.addEventListener('click', (event) => {
+    if (hoverOpened && menu.open && event.detail > 0) event.preventDefault();
+    hoverOpened = false;
+  });
+  menu.addEventListener('pointerenter', (event) => {
+    if (event.pointerType === 'mouse' && matchMedia('(min-width:951px) and (hover:hover)').matches && !menu.open) {
+      menu.open = true; hoverOpened = true;
+    }
+  });
+  menu.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'mouse' && !menu.contains(document.activeElement)) { menu.open = false; hoverOpened = false; }
+  });
+  menu.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') { menu.open = false; hoverOpened = false; summary.focus(); }
+  });
+  menu.addEventListener('focusout', () => {
+    setTimeout(() => { if (!menu.contains(document.activeElement)) { menu.open = false; hoverOpened = false; } }, 0);
+  });
+  document.addEventListener('click', (event) => {
+    if (!menu.contains(event.target as Node)) { menu.open = false; hoverOpened = false; }
+  });
+}
+</script>

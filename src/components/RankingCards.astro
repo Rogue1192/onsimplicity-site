@@ -1,0 +1,23 @@
+---
+import { rankingLists, rankingLabel, rankingsAvailable } from '../lib/rankings';
+const { hub = false } = Astro.props;
+---
+{rankingsAvailable && <section class:list={['ranking-section', {'wrap': false}]} aria-label={rankingLabel}>
+  {hub && <h1>{rankingLabel}</h1>}
+  {!hub && <><h2>{rankingLabel}</h2><p>One less thing to worry about. Explore local services, town by town.</p></>}
+  <div class="ranking-grid">
+    {rankingLists.map(({title, href, description}) => <article class="ranking-card"><h3><a href={href}>{title}<span aria-hidden="true"> ↗</span></a></h3>{description && <p>{description}</p>}</article>)}
+  </div>
+  {!hub && <p><a class="button" href="/3-best-rated/">Explore 3 Best Rated ↗</a></p>}
+</section>}
+<style>
+.ranking-section{padding-block:28px}
+.ranking-section>h2{margin:0 0 10px}
+.ranking-section>p{color:var(--muted);margin:0 0 20px}
+.ranking-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px}
+.ranking-card{border:1px solid var(--line);border-top:3px solid var(--green);padding:24px;min-width:0}
+.ranking-card h3{font-size:1.2rem;margin:0;line-height:1.4}
+.ranking-card a{display:block;text-decoration:none;color:var(--green)}
+.ranking-card a:hover{color:var(--rust)}
+.ranking-card p{color:var(--muted);font-size:.9rem;margin:12px 0 0}
+</style>
