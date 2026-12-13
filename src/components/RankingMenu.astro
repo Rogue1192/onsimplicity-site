@@ -5,6 +5,7 @@ const current = Astro.url.pathname.replace(/\/?$/, '/');
 {rankingsAvailable && <details class="ranking-menu">
   <summary class:list={{active: current.startsWith(rankingHubPath)}}>{rankingLabel} <span aria-hidden="true">▾</span></summary>
   <ul class="ranking-links">
+    <li><a href={rankingHubPath}>Browse all towns</a></li>
     {rankingLists.map(({title, href}) => <li><a href={href} aria-current={current === href ? 'page' : undefined}>{title}</a></li>)}
     {!rankingLists.length && <li class="ranking-empty">Local guides will appear here when published.</li>}
   </ul>
